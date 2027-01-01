@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6B8E78" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>دفتري | منظم البكالوريا 2027 - جميع الشعب</title>
+
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            serif: ['Amiri', 'serif'],
+          },
+          colors: {
+            paper: '#FAF6F0',
+            'paper-card': '#FFFDF9',
+            'paper-dark': '#161917',
+            'paper-card-dark': '#1F2421',
+            sage: {
+              DEFAULT: '#6B8E78',
+              light: '#E9F0EB',
+              dark: '#52705D',
+            },
+            clay: {
+              DEFAULT: '#C88D82',
+              light: '#F6EBE8',
+              dark: '#A86D62',
+            },
+            ink: {
+              DEFAULT: '#2E3430',
+              muted: '#647068',
+              dark: '#E7ECE8',
+              'muted-dark': '#9BA89F',
+            },
+          },
+          boxShadow: {
+            notebook: '0 2px 12px -2px rgba(46, 52, 48, 0.06), 0 0 1px rgba(46, 52, 48, 0.08)',
+            'notebook-dark': '0 4px 16px -2px rgba(0, 0, 0, 0.35), 0 0 1px rgba(255, 255, 255, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Warm Paper Dot-Grid Pattern */
+    body {
+      background-color: #FAF6F0;
+      background-image: radial-gradient(rgba(107, 142, 120, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #2E3430;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html.dark body {
+      background-color: #161917;
+      background-image: radial-gradient(rgba(155, 168, 159, 0.12) 1px, transparent 1px);
+      color: #E7ECE8;
+    }
+
+    /* Hide scrollbars cleanly where needed */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+
+    /* Custom Checkbox */
+    .paper-check {
+      accent-color: #6B8E78;
+    }
+
+    /* Safe area padding for mobile bottom nav */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col md:flex-row selection:bg-sage-light selection:text-sage-dark">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Custom Modal / Dialog Container (No alert/confirm) -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-[90] hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-paper-card dark:bg-paper-card-dark border border-sage/20 dark:border-white/10 rounded-2xl shadow-xl w-full max-w-md p-5 animate-fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-title" class="text-lg font-bold text-ink dark:text-ink-dark"></h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-ink-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-ink-muted dark:text-ink-muted-dark space-y-3"></div>
+      <div id="modal-footer" class="mt-5 flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-paper-card/90 dark:bg-paper-card-dark/90 backdrop-blur-md border-l border-sage/15 dark:border-white/10 h-screen sticky top-0 z-30 p-4 justify-between">
+    <div class="space-y-6 overflow-y-auto no-scrollbar">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 pt-1">
+        <div class="w-10 h-10 rounded-2xl bg-sage text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl font-bold leading-tight text-ink dark:text-ink-dark">دفتري</h1>
+          <p id="sidebar-stream-label" class="text-[11px] font-medium text-sage dark:text-sage-light/80">بكالوريا 2027</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1" id="desktop-nav">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Controls -->
+    <div class="pt-4 border-t border-sage/15 dark:border-white/10 flex items-center justify-between gap-2">
+      <button onclick="toggleDarkMode()" class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-paper dark:bg-white/5 hover:bg-sage-light dark:hover:bg-white/10 text-xs font-semibold transition">
+        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-300"></i>
+        <span class="dark:hidden">الوضع الليلي</span>
+        <span class="hidden dark:inline">الوضع النهاري</span>
+      </button>
+      <button onclick="switchTab('settings')" title="الإعدادات" class="p-2.5 rounded-xl bg-paper dark:bg-white/5 hover:bg-sage-light dark:hover:bg-white/10 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+    <!-- Mobile Top Header -->
+    <header class="md:hidden sticky top-0 z-30 bg-paper-card/90 dark:bg-paper-card-dark/90 backdrop-blur-md border-b border-sage/15 dark:border-white/10 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-sage text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="font-serif text-lg font-bold leading-none">دفتري</h1>
+          <p id="mobile-stream-label" class="text-[10px] text-sage font-medium mt-0.5">بكالوريا 2027</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-paper dark:bg-white/5 text-ink dark:text-ink-dark">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-300"></i>
+        </button>
+        <button onclick="switchTab('settings')" class="p-2 rounded-xl bg-paper dark:bg-white/5 text-ink dark:text-ink-dark">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Page Container -->
+    <main id="app-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-24 md:pb-10">
+      <!-- Views rendered dynamically -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper-card/95 dark:bg-paper-card-dark/95 backdrop-blur-lg border-t border-sage/15 dark:border-white/10 pb-safe px-2 pt-1.5">
+    <div id="mobile-nav" class="flex items-center justify-around">
+      <!-- Populated by JS -->
+    </div>
+  </nav>
+
+  <!-- Application Script -->
+  <script>
+    /*************************************************************************
+     * 1. CONSTANTS, STREAMS & DEFAULT CURRICULUM
+     *************************************************************************/
+    const STORAGE_KEY = 'daftari_bac2027_all_streams_v1';
+
+    const SPACED_INTERVALS = [1, 3, 7, 14, 30]; // days
+
+    const DAYS_AR = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+
+    const STREAMS = {
+      math: {
+        id: 'math',
+        name: 'رياضيات',
+        badge: 'شعبة رياضيات',
+        subjects: [
+          { name: 'الرياضيات', coef: 7, units: ['الدوال العددية', 'المتتاليات', 'الاحتمالات', 'الأعداد المركبة', 'الهندسة في الفضاء', 'الموافقات والقسمة'] },
+          { name: 'العلوم الفيزيائية', coef: 6, units: ['المتابعة الزمنية', 'التحولات النووية', 'الظواهر الكهربائية', 'تطور جملة كيميائية', 'تطور جملة ميكانيكية'] },
+          { name: 'علوم الطبيعة والحياة', coef: 2, units: ['تركيب البروتين', 'العلاقة بين بنية ووظيفة البروتين', 'النشاط الأنزيمي', 'دور البروتينات في الدفاع عن الذات'] },
+          { name: 'اللغة العربية وآدابها', coef: 3, units: ['عصر الضعف والانحطاط', 'الشعر الحديث (المنفى، المهجر، التفعيلة)', 'النثر العلمي والمقال'] },
+          { name: 'اللغة الفرنسية', coef: 2, units: ['Texte historique', 'Texte argumentatif', "L'appel"] },
+          { name: 'اللغة الإنجليزية', coef: 2, units: ['Ethics in Business', 'Safety First', 'Astronomy', 'Feelings & Emotions'] },
+          { name: 'العلوم الإسلامية', coef: 2, units: ['العقيدة الإسلامية', 'مقاصد الشريعة', 'الميراث والربا', 'السيرة النبوية'] },
+          { name: 'التاريخ والجغرافيا', coef: 2, units: ['الحرب الباردة', 'الثورة الجزائرية', 'القوى الاقتصادية', 'التقدم والتخلف'] },
+          { name: 'الفلسفة', coef: 2, units: ['الإدراك والذاكرة', 'الشعور واللاشعور', 'الرياضيات والعلوم التجريبية', 'الحقوق والواجبات'] },
+        ],
+      },
+      science: {
+        id: 'science',
+        name: 'علوم تجريبية',
+        badge: 'شعبة علوم تجريبية',
+        subjects: [
+          { name: 'علوم الطبيعة والحياة', coef: 6, units: ['تركيب البروتين', 'بنية ووظيفة البروتين', 'النشاط الأنزيمي', 'المناعة', 'الاتصال العصبي', 'التركيب الضوئي', 'التكتونية العامة'] },
+          { name: 'العلوم الفيزيائية', coef: 5, units: ['المتابعة الزمنية', 'التحولات النووية', 'الظواهر الكهربائية', 'الأحماض والأسس', 'الميكانيك', 'الأسترة'] },
+          { name: 'الرياضيات', coef: 5, units: ['الدوال العددية والأسية واللوغاريتمية', 'المتتاليات', 'الاحتمالات', 'الدوال الأصلية والتكامل', 'الأعداد المركبة'] },
+          { name: 'اللغة العربية وآدابها', coef: 3, units: ['عصر الضعف', 'شعر المنفى والمهجر', 'شعر التفعيلة', 'فن المقال والقصة'] },
+          { name: 'اللغة الفرنسية', coef: 2, units: ['Texte historique', 'Texte argumentatif', "L'appel"] },
+          { name: 'اللغة الإنجليزية', coef: 2, units: ['Ethics in Business', 'Safety First', 'Astronomy', 'Feelings & Emotions'] },
+          { name: 'العلوم الإسلامية', coef: 2, units: ['العقيدة الإسلامية', 'مقاصد الشريعة', 'المعاملات المالية', 'الميراث'] },
+          { name: 'التاريخ والجغرافيا', coef: 2, units: ['بروز الصراع وتشكل العالم', 'الثورة التحريرية', 'إشكالية التقدم والتخلف', 'القوى الاقتصادية الكبرى'] },
+          { name: 'الفلسفة', coef: 2, units: ['المشكلة والإشكالية', 'اللغة والفكر', 'الرياضيات', 'العلوم التجريبية', 'العنف والتسامح'] },
+        ],
+      },
+      tech: {
+        id: 'tech',
+        name: 'تقني رياضي',
+        badge: 'شعبة تقني رياضي',
+        subjects: [
+          { name: 'التكنولوجيا (التخصص)', coef: 6, units: ['التحليل الوظيفي والمنطقي', 'الأنظمة الآلية', 'دراسة الإنجاز والتحكم', 'مشاريع التطبيق'] },
+          { name: 'الرياضيات', coef: 6, units: ['الدوال العددية', 'المتتاليات', 'الاحتمالات', 'الموافقات والأعداد الأولية', 'الأعداد المركبة', 'الهندسة الفضائية'] },
+          { name: 'العلوم الفيزيائية', coef: 6, units: ['المتابعة الزمنية', 'التحولات النووية', 'الظواهر الكهربائية', 'الأحماض والأسس', 'الميكانيك'] },
+          { name: 'اللغة العربية وآدابها', coef: 3, units: ['عصر الضعف', 'الشعر الحديث', 'النثر العلمي والمقال'] },
+          { name: 'اللغة الفرنسية', coef: 2, units: ['Texte historique', 'Texte argumentatif', "L'appel"] },
+          { name: 'اللغة الإنجليزية', coef: 2, units: ['Ethics in Business', 'Safety First', 'Astronomy'] },
+          { name: 'العلوم الإسلامية', coef: 2, units: ['العقيدة', 'مقاصد الشريعة', 'الربا والميراث'] },
+          { name: 'التاريخ والجغرافيا', coef: 2, units: ['الحرب الباردة', 'الثورة الجزائرية', 'القوى الاقتصادية'] },
+          { name: 'الفلسفة', coef: 2, units: ['المشكلة والإشكالية', 'العلم والفلسفة', 'الحياة المعاصرة'] },
+        ],
+      },
+      gestion: {
+        id: 'gestion',
+        name: 'تسيير واقتصاد',
+        badge: 'شعبة تسيير واقتصاد',
+        subjects: [
+          { name: 'التسيير المحاسبي والمالي', coef: 6, units: ['أعمال نهاية السنة', 'تحليل النتائج', 'القروض والدفعات', 'التسيير المالي'] },
+          { name: 'الاقتصاد والمناجمنت', coef: 5, units: ['النقود والتضخم', 'السوق والأسعار', 'البطالة', 'التجارة الخارجية', 'القيادة والاتصال'] },
+          { name: 'الرياضيات', coef: 5, units: ['المتتاليات', 'الدوال العددية والأسية واللوغاريتمية', 'الاحتمالات والإحصاء'] },
+          { name: 'التاريخ والجغرافيا', coef: 4, units: ['العالم المعاصر', 'الثورة الجزائرية', 'الاقتصاد العالمي', 'القوى الاقتصادية'] },
+          { name: 'اللغة العربية وآدابها', coef: 3, units: ['عصر الضعف', 'الشعر الحديث', 'النثر والمقال'] },
+          { name: 'القانون', coef: 2, units: ['عقد البيع والشركة', 'علاقات العمل', 'الميزانية العامة والضرائب'] },
+          { name: 'اللغة الفرنسية', coef: 2, units: ['Texte historique', 'Texte argumentatif', "L'appel"] },
+          { name: 'اللغة الإنجليزية', coef: 2, units: ['Ethics in Business', 'Safety First', 'Advertising'] },
+          { name: 'العلوم الإسلامية', coef: 2, units: ['العقيدة', 'مقاصد الشريعة', 'الربا والمعاملات'] },
+          { name: 'الفلسفة', coef: 2, units: ['المشكلة والإشكالية', 'العلوم الإنسانية', 'الحقوق والواجبات'] },
+        ],
+      },
+      lettres: {
+        id: 'lettres',
+        name: 'آداب وفلسفة',
+        badge: 'شعبة آداب وفلسفة',
+        subjects: [
+          { name: 'اللغة العربية وآدابها', coef: 6, units: ['الأدب في عصر الضعف', 'شعر المنفى والمهجر', 'الشعر السياسي والاجتماعي', 'الشعر الحر', 'فن المقال والقصة والمسرح'] },
+          { name: 'الفلسفة', coef: 6, units: ['إدراك العالم الخارجي', 'الأخلاق بين النسبي والمطلق', 'فلسفة العلوم', 'العلاقات الاجتماعية والسياسية', 'الشغل والحقوق'] },
+          { name: 'التاريخ والجغرافيا', coef: 4, units: ['تطور العالم منذ 1945', 'الجزائر 1945–1989', 'حركات التحرر', 'القوى الاقتصادية الكبرى'] },
+          { name: 'اللغة الفرنسية', coef: 3, units: ['Texte historique', 'Texte argumentatif', "L'appel", 'La nouvelle'] },
+          { name: 'اللغة الإنجليزية', coef: 3, units: ['Ancient Civilizations', 'Ethics in Business', 'Education in the World'] },
+          { name: 'العلوم الإسلامية', coef: 2, units: ['العقيدة', 'مقاصد الشريعة', 'مصادر التشريع', 'الميراث'] },
+          { name: 'الرياضيات', coef: 2, units: ['القسمة الإقليدية والموافقات', 'المتتاليات', 'الدوال كثيرات الحدود والتناظرية', 'الاحتمالات'] },
+        ],
+      },
+      langues: {
+        id: 'langues',
+        name: 'لغات أجنبية',
+        badge: 'شعبة لغات أجنبية',
+        subjects: [
+          { name: 'اللغة الفرنسية', coef: 5, units: ['Texte historique', 'Texte argumentatif', "L'appel", 'La nouvelle fantastique'] },
+          { name: 'اللغة الإنجليزية', coef: 5, units: ['Ancient Civilizations', 'Ethics in Business', 'Education', 'Feelings & Emotions'] },
+          { name: 'اللغة العربية وآدابها', coef: 5, units: ['عصر الضعف', 'شعر المنفى والمهجر', 'الشعر السياسي والاجتماعي', 'فن المقال والنقد'] },
+          { name: 'اللغة الثالثة (إسبانية/ألمانية/إيطالية)', coef: 4, units: ['الوحدة الأولى', 'الوحدة الثانية', 'الوحدة الثالثة', 'الكتابة والتعبير'] },
+          { name: 'التاريخ والجغرافيا', coef: 2, units: ['الحرب الباردة', 'الثورة الجزائرية', 'القوى الاقتصادية'] },
+          { name: 'الفلسفة', coef: 2, units: ['اللغة والفكر', 'المشكلة والإشكالية', 'العلوم الإنسانية', 'الحياة المعاصرة'] },
+          { name: 'العلوم الإسلامية', coef: 2, units: ['العقيدة', 'مقاصد الشريعة', 'مصادر التشريع', 'الميراث'] },
+          { name: 'الرياضيات', coef: 2, units: ['الموافقات والقسمة', 'المتتاليات', 'الدوال', 'الاحتمالات'] },
+        ],
+      },
+    };
+
+    const NAV_ITEMS = [
+      { id: 'home', label: 'الرئيسية', icon: 'home' },
+      { id: 'subjects', label: 'المواد', icon: 'book-open' },
+      { id: 'timer', label: 'المؤقت', icon: 'timer' },
+      { id: 'planner', label: 'التخطيط', icon: 'calendar-check' },
+      { id: 'logs', label: 'السجلات', icon: 'clipboard-list' },
+      { id: 'calc', label: 'الحاسبة', icon: 'calculator' },
+    ];
+
+    /*************************************************************************
+     * 2. STATE MANAGEMENT & LOCALSTORAGE
+     *************************************************************************/
+    let currentTab = 'home';
+    let state = loadState();
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysISO(baseISO, days) {
+      const d = new Date(baseISO + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function buildSubjectsFromStream(streamKey) {
+      const st = STREAMS[streamKey] || STREAMS.science;
+      return st.subjects.map((sub) => ({
+        id: uid(),
+        name: sub.name,
+        coef: sub.coef,
+        estMark: '',
+        color: ['#9AAE83','#D9A48F','#91AFC2','#D8C28B','#A99ABF','#D8A2A0','#91B5A8','#C4A6C8'][st.subjects.indexOf(sub) % 8],
+        units: sub.units.map((uTitle) => ({
+          id: uid(),
+          title: uTitle,
+          done: false,
+          reviewStep: 0,
+          nextReviewDate: null,
+          lastStudied: null,
+        })),
+      }));
+    }
+
+    function getDefaultState() {
+      return {
+        onboarded: false,
+        studentName: '',
+        stream: 'science',
+        bacDate: '2027-06-06',
+        darkMode: false,
+        subjects: buildSubjectsFromStream('science'),
+        studyLog: {}, // { 'YYYY-MM-DD': minutes }
+        tasks: [], // { id, title, scope: 'daily'|'weekly'|'monthly', done, createdAt, completedAt, priority: 'high'|'med'|'low' }
+        timetable: {}, // { 'السبت': [{ id, time, subject, note }] }
+        habits: [], // { id, name, checks: { 'YYYY-MM-DD': true } }
+        mistakes: [], // { id, subject, source, type, desc, fix, date }
+        ideas: [], // { id, text, date }
+        pastExams: [], // { id, subject, date, title, mark, minutes, notes }
+        timerConfig: {
+          pomoFocus: 25,
+          pomoBreak: 5,
+          pomoLongBreak: 15,
+          pomoCycles: 4,
+          deepWork: 50,
+          examSim: 120,
+        },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const defaults = getDefaultState();
+        const loaded = { ...defaults, ...parsed, timerConfig: { ...defaults.timerConfig, ...(parsed.timerConfig || {}) } };
+        const subjectPalette = ['#9AAE83','#D9A48F','#91AFC2','#D8C28B','#A99ABF','#D8A2A0','#91B5A8','#C4A6C8'];
+        (loaded.subjects || []).forEach((sub, index) => { if (!sub.color) sub.color = subjectPalette[index % subjectPalette.length]; });
+        loaded.ideas = (loaded.ideas || []).map(idea => ({ ...idea, color: idea.color || '#A99ABF', subject: idea.subject || '' }));
+        return loaded;
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function applyDarkMode() {
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyDarkMode();
+      saveState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyStream(streamKey, keepExistingCustom = false) {
+      if (!STREAMS[streamKey]) return;
+      state.stream = streamKey;
+      state.onboarded = true;
+      if (!keepExistingCustom) {
+        state.subjects = buildSubjectsFromStream(streamKey);
+      }
+      saveState();
+      updateHeaderLabels();
+      showToast(`تم تفعيل شعبة ${STREAMS[streamKey].name} بمعاملاتها الرسمية`, 'success');
+      render();
+    }
+
+    function updateHeaderLabels() {
+      const sName = STREAMS[state.stream]?.badge || 'بكالوريا 2027';
+      const el1 = document.getElementById('sidebar-stream-label');
+      const el2 = document.getElementById('mobile-stream-label');
+      if (el1) el1.textContent = sName;
+      if (el2) el2.textContent = sName;
+    }
+
+    /*************************************************************************
+     * 3. UI HELPERS: TOAST & MODAL
+     *************************************************************************/
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-sage text-white border-sage-dark/20',
+        warn: 'bg-clay text-white border-clay-dark/20',
+        info: 'bg-paper-card dark:bg-paper-card-dark text-ink dark:text-ink-dark border-sage/30',
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-lg text-sm font-semibold animate-fade-in ${colors[type] || colors.info}`;
+      div.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'warn' ? 'bell-ring' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(div);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-6px)';
+        div.style.transition = 'all 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 3200);
+    }
+
+    function openModal(title, bodyHTML, footerHTML = '') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      document.getElementById('modal-footer').innerHTML = footerHTML;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    /*************************************************************************
+     * 4. WEB AUDIO API CHIME (No External Files)
+     *************************************************************************/
+    let audioCtx = null;
+    function playChime() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.75);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.8);
+        });
+      } catch (err) {
+        console.warn('Web Audio error:', err);
+      }
+    }
+
+    /*************************************************************************
+     * 5. TIMER ENGINE (GLOBAL SO IT SURVIVES TAB SWITCHING)
+     *************************************************************************/
+    const timer = {
+      mode: 'pomo', // 'pomo' | 'deep' | 'exam' | 'stopwatch'
+      phase: 'focus', // 'focus' | 'break'
+      running: false,
+      secondsLeft: 25 * 60,
+      elapsed: 0,
+      laps: [],
+      intervalId: null,
+      deadline: null,
+      completedFocusSessions: 0,
+      sessionTargetMinutes: 25,
+    };
+
+    function setTimerMode(mode) {
+      pauseTimer();
+      timer.mode = mode;
+      timer.phase = 'focus';
+      timer.laps = [];
+      if (mode === 'pomo') {
+        timer.secondsLeft = state.timerConfig.pomoFocus * 60;
+        timer.sessionTargetMinutes = state.timerConfig.pomoFocus;
+      } else if (mode === 'deep') {
+        timer.secondsLeft = state.timerConfig.deepWork * 60;
+        timer.sessionTargetMinutes = state.timerConfig.deepWork;
+      } else if (mode === 'exam') {
+        timer.secondsLeft = state.timerConfig.examSim * 60;
+        timer.sessionTargetMinutes = state.timerConfig.examSim;
+      } else if (mode === 'stopwatch') {
+        timer.elapsed = 0;
+        timer.elapsedBase = 0;
+        timer.startedAt = null;
+      }
+      if (currentTab === 'timer') render();
+    }
+
+    function startTimer() {
+      if (timer.running) return;
+      timer.running = true;
+      if (timer.mode !== 'stopwatch') timer.deadline = Date.now() + timer.secondsLeft * 1000;
+      else { timer.startedAt = Date.now(); timer.elapsedBase = timer.elapsed || 0; }
+      timer.intervalId = setInterval(() => {
+        if (timer.mode === 'stopwatch') {
+          timer.elapsed = Math.floor((Date.now() - timer.startedAt) / 1000) + (timer.elapsedBase || 0);
+        } else {
+          timer.secondsLeft = Math.max(0, Math.ceil((timer.deadline - Date.now()) / 1000));
+          if (timer.secondsLeft <= 0) { updateTimerDisplayOnly(); handleTimerComplete(); return; }
+        }
+        updateTimerDisplayOnly();
+      }, 250);
+      if (currentTab === 'timer') renderTimerControls();
+    }
+
+    function pauseTimer() {
+      if (timer.running && timer.mode !== 'stopwatch' && timer.deadline) timer.secondsLeft = Math.max(0, Math.ceil((timer.deadline - Date.now()) / 1000));
+      if (timer.running && timer.mode === 'stopwatch') timer.elapsed = Math.floor((Date.now() - timer.startedAt) / 1000) + (timer.elapsedBase || 0);
+      timer.running = false;
+      if (timer.intervalId) {
+        clearInterval(timer.intervalId);
+        timer.intervalId = null;
+      }
+      if (currentTab === 'timer') renderTimerControls();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      setTimerMode(timer.mode);
+    }
+
+    function logStudyMinutes(mins) {
+      if (!mins || mins <= 0) return;
+      const t = todayISO();
+      state.studyLog[t] = (state.studyLog[t] || 0) + Math.round(mins);
+      saveState();
+    }
+
+    function handleTimerComplete() {
+      pauseTimer();
+      playChime();
+      if (timer.mode === 'pomo') {
+        if (timer.phase === 'focus') {
+          const focusMinutes = state.timerConfig.pomoFocus;
+          logStudyMinutes(focusMinutes);
+          timer.completedFocusSessions = (timer.completedFocusSessions || 0) + 1;
+          const cycles = Math.max(2, Number(state.timerConfig.pomoCycles) || 4);
+          const isLongBreak = timer.completedFocusSessions % cycles === 0;
+          timer.phase = 'break';
+          timer.secondsLeft = (isLongBreak ? (state.timerConfig.pomoLongBreak || 15) : state.timerConfig.pomoBreak) * 60;
+          showToast(isLongBreak ? `اكتملت ${cycles} جلسات تركيز؛ حان وقت الاستراحة الطويلة.` : `انتهت جلسة التركيز؛ حان وقت استراحة قصيرة. أضيفت ${focusMinutes} دقيقة إلى السجل.`, 'success');
+        } else {
+          timer.phase = 'focus';
+          timer.secondsLeft = state.timerConfig.pomoFocus * 60;
+          showToast('انتهت الاستراحة. يمكنك بدء جلسة التركيز التالية عندما تكونين مستعدة.', 'info');
+        }
+      } else if (timer.mode === 'deep') {
+        logStudyMinutes(state.timerConfig.deepWork);
+        showToast(`انتهت جلسة التركيز العميق (+${state.timerConfig.deepWork} د).`, 'success');
+        timer.secondsLeft = state.timerConfig.deepWork * 60;
+      } else if (timer.mode === 'exam') {
+        logStudyMinutes(state.timerConfig.examSim);
+        showToast(`انتهى وقت محاكاة الامتحان (+${state.timerConfig.examSim} د).`, 'success');
+        timer.secondsLeft = state.timerConfig.examSim * 60;
+      }
+      if (currentTab === 'timer' || currentTab === 'home') render();
+    }
+
+    function saveStopwatchSession() {
+      const mins = Math.floor(timer.elapsed / 60);
+      if (mins < 1) {
+        showToast('يجب أن تكمل دقيقة واحدة على الأقل للحفظ.', 'warn');
+        return;
+      }
+      logStudyMinutes(mins);
+      pauseTimer();
+      timer.elapsed = 0;
+      timer.laps = [];
+      showToast(`تم حفظ ${mins} دقيقة من ساعة الإيقاف في سجل اليوم!`, 'success');
+      if (currentTab === 'timer') render();
+    }
+
+    function addLap() {
+      if (timer.mode !== 'stopwatch' || timer.elapsed === 0) return;
+      timer.laps.unshift(formatTime(timer.elapsed));
+      if (currentTab === 'timer') render();
+    }
+
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) {
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplayOnly() {
+      const el = document.getElementById('timer-digits');
+      if (!el) return;
+      el.textContent = timer.mode === 'stopwatch' ? formatTime(timer.elapsed) : formatTime(timer.secondsLeft);
+    }
+
+    function renderTimerControls() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (!btn) return;
+      if (timer.running) {
+        btn.innerHTML = `<i data-lucide="pause" class="w-5 h-5"></i><span>إيقاف مؤقت</span>`;
+        btn.className = 'flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-clay hover:bg-clay-dark text-white font-bold shadow-md transition active:scale-95';
+      } else {
+        btn.innerHTML = `<i data-lucide="play" class="w-5 h-5"></i><span>ابدأ</span>`;
+        btn.className = 'flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-bold shadow-md transition active:scale-95';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /*************************************************************************
+     * 6. COMPUTED ANALYTICS HELPERS
+     *************************************************************************/
+    const NOTE_COLORS = [
+      { name: 'أخضر مريمي', value: '#DDE8D8' },
+      { name: 'خوخي', value: '#F4DED2' },
+      { name: 'أزرق ضبابي', value: '#DCE7EF' },
+      { name: 'أصفر كريمي', value: '#F2E9D2' },
+      { name: 'لافندر', value: '#E8E0F0' },
+      { name: 'وردي هادئ', value: '#F2DEDF' },
+      { name: 'نعناعي', value: '#DCEBE5' },
+      { name: 'ليلكي', value: '#EADFEB' }
+    ];
+    function getSubjectByName(name) { return state.subjects.find(s => s.name === name); }
+    function getSubjectColor(name) { return getSubjectByName(name)?.color || '#9AAE83'; }
+    function setSubjectColor(id, color) {
+      const subject = state.subjects.find(s => s.id === id);
+      if (!subject) return;
+      subject.color = color;
+      saveState();
+      render();
+    }
+
+    function getSortedSubjects() {
+      return [...state.subjects].sort((a, b) => (Number(b.coef) || 0) - (Number(a.coef) || 0));
+    }
+
+    function getWeightedProgress() {
+      let totalWeight = 0;
+      let weightedDone = 0;
+      state.subjects.forEach((sub) => {
+        const w = Number(sub.coef) || 1;
+        const total = sub.units.length;
+        if (total === 0) return;
+        const done = sub.units.filter((u) => u.done).length;
+        totalWeight += w;
+        weightedDone += w * (done / total);
+      });
+      return totalWeight === 0 ? 0 : Math.round((weightedDone / totalWeight) * 100);
+    }
+
+    function getDueReviews() {
+      const today = todayISO();
+      const due = [];
+      state.subjects.forEach((sub) => {
+        sub.units.forEach((u) => {
+          if (u.done && u.nextReviewDate && u.nextReviewDate <= today) {
+            due.push({ subjectId: sub.id, subjectName: sub.name, coef: sub.coef, unit: u });
+          }
+        });
+      });
+      return due.sort((a, b) => b.coef - a.coef);
+    }
+
+    function getCountdownParts() {
+      const target = new Date(state.bacDate + 'T00:00:00');
+      const diff = Math.max(0, target.getTime() - Date.now());
+      const totalSeconds = Math.floor(diff / 1000);
+      return {
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60
+      };
+    }
+
+    function updateBacCountdown() {
+      const p = getCountdownParts();
+      [['days',p.days],['hours',p.hours],['minutes',p.minutes],['seconds',p.seconds]].forEach(([key,value]) => {
+        const el = document.getElementById('bac-count-' + key);
+        if (el) el.textContent = String(value).padStart(2, '0');
+      });
+    }
+
+    function getDaysUntilBac() {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const bac = new Date(state.bacDate + 'T00:00:00');
+      const diff = Math.ceil((bac - now) / (1000 * 60 * 60 * 24));
+      return diff;
+    }
+
+    function getLast7DaysStats() {
+      let totalMins = 0;
+      let completedTasks = 0;
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const iso = addDaysISO(todayISO(), -i);
+        const mins = state.studyLog[iso] || 0;
+        totalMins += mins;
+        days.push({ iso, mins });
+      }
+      const cutoff = addDaysISO(todayISO(), -6);
+      completedTasks = state.tasks.filter((t) => t.done && t.completedAt && t.completedAt >= cutoff).length;
+      return { totalMins, completedTasks, days };
+    }
+
+    /*************************************************************************
+     * 7. NAVIGATION RENDERING
+     *************************************************************************/
+    function switchTab(tabId) {
+      currentTab = tabId;
+      renderNav();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = currentTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-sage text-white shadow-sm'
+              : 'text-ink-muted dark:text-ink-muted-dark hover:bg-sage-light/70 dark:hover:bg-white/5 hover:text-ink dark:hover:text-ink-dark'
+          }">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span>${item.label}</span>
+          </button>`;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = currentTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl min-w-[52px] transition ${
+            active ? 'text-sage font-bold' : 'text-ink-muted dark:text-ink-muted-dark'
+          }">
+            <div class="p-1.5 rounded-xl transition ${active ? 'bg-sage-light dark:bg-sage/20' : ''}">
+              <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px]">${item.label}</span>
+          </button>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /*************************************************************************
+     * 8. VIEW: HOME DASHBOARD
+     *************************************************************************/
+    function renderHome() {
+      const today = todayISO();
+      const todayMins = state.studyLog[today] || 0;
+      const doneTasksCount = state.tasks.filter((t) => t.done && t.completedAt === today).length;
+      const dueReviews = getDueReviews();
+      const weightedPct = getWeightedProgress();
+      const daysLeft = getDaysUntilBac();
+      const weekStats = getLast7DaysStats();
+      const dailyTasks = state.tasks.filter((t) => t.scope === 'daily').slice(0, 6);
+      const maxBarMins = Math.max(60, ...weekStats.days.map((d) => d.mins));
+
+      const onboardingBanner = !state.onboarded
+        ? `
+          <div class="mb-6 bg-paper-card dark:bg-paper-card-dark border-2 border-sage/40 rounded-3xl p-5 shadow-notebook dark:shadow-notebook-dark animate-fade-in">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-light text-sage-dark mb-1.5">أهلاً بك في دفتري</span>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold">اختر شعبتك لنجهّز لك المواد والمعاملات فوراً</h2>
+                <p class="text-xs sm:text-sm text-ink-muted dark:text-ink-muted-dark mt-1">يمكنك لاحقاً تعديل أي معامل أو إضافة وحذف المواد والوحدات بحرية كاملة.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4">
+              ${Object.values(STREAMS).filter((s) => ['math','science'].includes(s.id)).map((s) => `
+                <button onclick="applyStream('${s.id}')" class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-sage/25 hover:border-sage hover:bg-sage-light/60 dark:hover:bg-sage/20 transition text-right font-bold text-sm">
+                  <span>${s.name}</span>
+                  <i data-lucide="arrow-left" class="w-4 h-4 text-sage shrink-0"></i>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      return `
+        ${onboardingBanner}
+
+        <!-- Countdown & Greeting Header -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+          <div class="lg:col-span-2 bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-5 shadow-notebook dark:shadow-notebook-dark flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-sage mb-1">${new Date().toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold">
+                  ${state.studentName ? `بالتوفيق يا ${state.studentName}` : 'مساحتك الهادئة للمذاكرة'}
+                </h2>
+                <p class="text-xs text-ink-muted dark:text-ink-muted-dark mt-1">الشعبة الحالية: <span class="font-bold text-ink dark:text-ink-dark">${STREAMS[state.stream]?.name || ''}</span> • الترتيب تلقائي حسب المعامل</p>
+              </div>
+              <button onclick="switchTab('timer')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-sage text-white text-xs font-bold shadow-sm hover:bg-sage-dark transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>جلسة الآن</span>
+              </button>
+            </div>
+            <!-- Weighted Progress Bar -->
+            <div class="mt-5">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-ink-muted dark:text-ink-muted-dark">التقدم الموزون في المنهج (حسب المعاملات)</span>
+                <span class="text-sage font-bold">${weightedPct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-paper dark:bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full bg-sage rounded-full transition-all duration-500" style="width:${weightedPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact translucent BAC countdown -->
+          <div class="rounded-3xl border border-sage/20 dark:border-white/10 bg-sage/10 dark:bg-white/5 backdrop-blur-md px-3 py-3 flex flex-col justify-center gap-2 self-center">
+            <div class="flex items-center justify-end">
+              <button onclick="openEditBacDateModal()" class="p-1.5 rounded-full bg-white/50 dark:bg-white/10 hover:bg-white/80 transition" title="تعديل تاريخ البكالوريا">
+                <i data-lucide="calendar-cog" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center" dir="ltr">
+              <div class="rounded-xl bg-white/45 dark:bg-white/10 backdrop-blur-sm py-2 px-1"><strong id="bac-count-days" class="block text-xl sm:text-2xl font-extrabold tabular-nums">${getCountdownParts().days}</strong><span class="text-[9px] text-ink-muted dark:text-ink-muted-dark">يوم</span></div>
+              <div class="rounded-xl bg-white/45 dark:bg-white/10 backdrop-blur-sm py-2 px-1"><strong id="bac-count-hours" class="block text-xl sm:text-2xl font-extrabold tabular-nums">${getCountdownParts().hours}</strong><span class="text-[9px] text-ink-muted dark:text-ink-muted-dark">ساعة</span></div>
+              <div class="rounded-xl bg-white/45 dark:bg-white/10 backdrop-blur-sm py-2 px-1"><strong id="bac-count-minutes" class="block text-xl sm:text-2xl font-extrabold tabular-nums">${getCountdownParts().minutes}</strong><span class="text-[9px] text-ink-muted dark:text-ink-muted-dark">دقيقة</span></div>
+              <div class="rounded-xl bg-white/45 dark:bg-white/10 backdrop-blur-sm py-2 px-1"><strong id="bac-count-seconds" class="block text-xl sm:text-2xl font-extrabold tabular-nums">${getCountdownParts().seconds}</strong><span class="text-[9px] text-ink-muted dark:text-ink-muted-dark">ثانية</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-2xl p-4 shadow-notebook dark:shadow-notebook-dark">
+            <div class="flex items-center justify-between text-ink-muted dark:text-ink-muted-dark text-xs mb-2">
+              <span>دراسة اليوم</span>
+              <i data-lucide="clock" class="w-4 h-4 text-sage"></i>
+            </div>
+            <p class="text-2xl font-extrabold">${todayMins} <span class="text-xs font-semibold text-ink-muted">دقيقة</span></p>
+          </div>
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-2xl p-4 shadow-notebook dark:shadow-notebook-dark">
+            <div class="flex items-center justify-between text-ink-muted dark:text-ink-muted-dark text-xs mb-2">
+              <span>مهام اليوم المنجزة</span>
+              <i data-lucide="check-square" class="w-4 h-4 text-sage"></i>
+            </div>
+            <p class="text-2xl font-extrabold">${doneTasksCount}</p>
+          </div>
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-2xl p-4 shadow-notebook dark:shadow-notebook-dark">
+            <div class="flex items-center justify-between text-ink-muted dark:text-ink-muted-dark text-xs mb-2">
+              <span>مراجعات مستحقة</span>
+              <i data-lucide="repeat" class="w-4 h-4 text-clay"></i>
+            </div>
+            <p class="text-2xl font-extrabold ${dueReviews.length > 0 ? 'text-clay' : ''}">${dueReviews.length}</p>
+          </div>
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-2xl p-4 shadow-notebook dark:shadow-notebook-dark">
+            <div class="flex items-center justify-between text-ink-muted dark:text-ink-muted-dark text-xs mb-2">
+              <span>التقدم الموزون</span>
+              <i data-lucide="trending-up" class="w-4 h-4 text-sage"></i>
+            </div>
+            <p class="text-2xl font-extrabold">${weightedPct}%</p>
+          </div>
+        </div>
+
+        <!-- Unified progress statistics panel -->
+        <section class="mb-5 rounded-3xl border border-sage/20 dark:border-white/10 bg-paper-card/80 dark:bg-paper-card-dark/80 backdrop-blur-sm p-4 sm:p-5 shadow-notebook">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">Statistics · لوحة تقدّمك</h3>
+              <p class="text-[10px] text-ink-muted mt-0.5">ملخص شامل يساعدك على متابعة التقدم دون التنقل بين السجلات</p>
+            </div>
+            <button onclick="switchTab('logs')" class="text-[10px] font-bold text-sage hover:underline">التفاصيل <i data-lucide="arrow-left" class="inline w-3 h-3"></i></button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+            <div class="rounded-2xl bg-sage/10 dark:bg-sage/15 p-3"><span class="block text-[10px] text-ink-muted">دقائق هذا الأسبوع</span><strong class="text-xl tabular-nums">${weekStats.totalMins}</strong><span class="text-[10px] mr-1">دقيقة</span></div>
+            <div class="rounded-2xl bg-clay/10 p-3"><span class="block text-[10px] text-ink-muted">مهام مكتملة</span><strong class="text-xl tabular-nums">${weekStats.completedTasks}</strong><span class="text-[10px] mr-1">هذا الأسبوع</span></div>
+            <div class="rounded-2xl bg-sage/10 dark:bg-sage/15 p-3"><span class="block text-[10px] text-ink-muted">إنجاز الوحدات</span><strong class="text-xl tabular-nums">${weightedPct}%</strong><span class="text-[10px] mr-1">تقدم موزون</span></div>
+            <div class="rounded-2xl bg-violet-100/60 dark:bg-violet-400/10 p-3"><span class="block text-[10px] text-ink-muted">المعدل التقديري</span><strong class="text-xl tabular-nums">${computeWeightedAverage() ?? '--'}</strong><span class="text-[10px] mr-1">/ 20</span></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-ink-muted mb-1.5"><span>نشاط الدراسة خلال آخر 7 أيام</span><span>${weekStats.days.filter(d => d.mins > 0).length} / 7 أيام</span></div>
+          <div class="grid grid-cols-7 gap-1.5 items-end h-16">
+            ${weekStats.days.map(d => `<div class="flex flex-col items-center justify-end gap-1 h-full"><div class="w-full max-w-8 rounded-t-md bg-sage/70 dark:bg-sage/60" style="height:${Math.max(4, Math.round((d.mins / maxBarMins) * 42))}px"></div><span class="text-[9px] text-ink-muted">${new Date(d.iso+'T00:00:00').toLocaleDateString('ar-DZ',{weekday:'narrow'})}</span></div>`).join('')}
+          </div>
+        </section>
+
+        <!-- Due Spaced Reviews & Quick Priorities -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+          <!-- Spaced Repetition Queue -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-5 shadow-notebook dark:shadow-notebook-dark">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="repeat" class="w-4 h-4 text-clay"></i>
+                <h3 class="font-bold text-sm sm:text-base">مراجعات مستحقة اليوم</h3>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-clay-light dark:bg-clay/20 text-clay font-bold">${dueReviews.length}</span>
+            </div>
+            ${
+              dueReviews.length === 0
+                ? `<div class="text-center py-6 text-xs text-ink-muted dark:text-ink-muted-dark">
+                     <i data-lucide="sparkles" class="w-6 h-6 mx-auto mb-2 text-sage/60"></i>
+                     لا توجد مراجعات مستحقة اليوم. عند إكمال أي درس من تبويب «المواد» تُجدول مراجعته تلقائياً (+1، +3، +7، +14، +30 يوماً).
+                   </div>`
+                : `<div class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+                    ${dueReviews.map((r) => `
+                      <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-paper dark:bg-white/5 border border-sage/10">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-sage-light dark:bg-sage/20 text-sage-dark dark:text-sage-light">معامل ${r.coef}</span>
+                            <span class="text-[11px] text-ink-muted truncate">${r.subjectName}</span>
+                          </div>
+                          <p class="text-sm font-semibold truncate mt-0.5">${r.unit.title}</p>
+                        </div>
+                        <button onclick="completeSpacedReview('${r.subjectId}', '${r.unit.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sage-dark transition">
+                          تمت المراجعة
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>`
+            }
+          </div>
+
+          <!-- Quick Daily Priorities -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-5 shadow-notebook dark:shadow-notebook-dark">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-4 h-4 text-sage"></i>
+                <h3 class="font-bold text-sm sm:text-base">أولويات اليوم</h3>
+              </div>
+              <button onclick="switchTab('planner')" class="text-xs font-semibold text-sage hover:underline">الكل ←</button>
+            </div>
+            <form onsubmit="addQuickTask(event)" class="flex gap-2 mb-3">
+              <input id="quick-task-input" type="text" placeholder="أضف مهمة سريعة لليوم..." class="flex-1 bg-paper dark:bg-white/5 border border-sage/20 dark:border-white/10 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage/40" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sage-dark transition">إضافة</button>
+            </form>
+            ${
+              dailyTasks.length === 0
+                ? `<p class="text-center py-4 text-xs text-ink-muted dark:text-ink-muted-dark">قائمتك نظيفة. أضف أول أولوية لليوم!</p>`
+                : `<div class="space-y-1.5">
+                    ${dailyTasks.map((t) => `
+                      <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-paper dark:hover:bg-white/5 cursor-pointer transition">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 paper-check rounded" />
+                        <span class="text-sm flex-1 ${t.done ? 'line-through text-ink-muted' : ''}">${t.title}</span>
+                      </label>
+                    `).join('')}
+                  </div>`
+            }
+          </div>
+        </div>
+
+        <!-- 7-Day Real Data Summary -->
+        <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-5 shadow-notebook dark:shadow-notebook-dark">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-sage"></i>
+              <h3 class="font-bold text-sm sm:text-base">ملخص آخر 7 أيام</h3>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-semibold">
+              <span class="text-ink-muted">المجموع: <strong class="text-ink dark:text-ink-dark">${Math.floor(weekStats.totalMins / 60)}س ${weekStats.totalMins % 60}د</strong></span>
+              <span class="text-ink-muted">مهام منجزة: <strong class="text-sage">${weekStats.completedTasks}</strong></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 items-end h-28 pt-2">
+            ${weekStats.days.map((d) => {
+              const hPct = d.mins > 0 ? Math.max(10, Math.round((d.mins / maxBarMins) * 100)) : 4;
+              const isToday = d.iso === today;
+              const dayName = new Date(d.iso + 'T00:00:00').toLocaleDateString('ar-DZ', { weekday: 'short' });
+              return `
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <span class="text-[10px] font-bold text-ink-muted">${d.mins > 0 ? d.mins : ''}</span>
+                  <div class="w-full max-w-[34px] rounded-t-lg transition-all ${d.mins > 0 ? (isToday ? 'bg-sage' : 'bg-sage/60') : 'bg-paper dark:bg-white/10'}" style="height:${hPct}%"></div>
+                  <span class="text-[10px] ${isToday ? 'font-bold text-sage' : 'text-ink-muted'}">${dayName}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditBacDateModal() {
+      openModal(
+        'تعديل تاريخ البكالوريا',
+        `<label class="block text-xs font-bold mb-1.5">اختر الموعد المتوقع</label>
+         <input id="modal-bac-date" type="date" value="${state.bacDate}" class="w-full bg-paper dark:bg-white/5 border border-sage/25 rounded-xl px-3 py-2.5 text-sm" />`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-black/5">إلغاء</button>
+         <button onclick="saveBacDate()" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">حفظ</button>`
+      );
+    }
+
+    function saveBacDate() {
+      const val = document.getElementById('modal-bac-date').value;
+      if (val) {
+        state.bacDate = val;
+        saveState();
+        closeModal();
+        render();
+        showToast('تم تحديث موعد البكالوريا.', 'success');
+      }
+    }
+
+    function addQuickTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-task-input');
+      const title = input.value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: uid(),
+        title,
+        scope: 'daily',
+        priority: 'med',
+        done: false,
+        createdAt: todayISO(),
+        completedAt: null,
+      });
+      saveState();
+      render();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find((x) => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      t.completedAt = t.done ? todayISO() : null;
+      saveState();
+      render();
+    }
+
+    function completeSpacedReview(subId, unitId) {
+      const sub = state.subjects.find((s) => s.id === subId);
+      const u = sub?.units.find((x) => x.id === unitId);
+      if (!u) return;
+      const nextStep = Math.min(u.reviewStep + 1, SPACED_INTERVALS.length - 1);
+      u.reviewStep = nextStep;
+      u.nextReviewDate = addDaysISO(todayISO(), SPACED_INTERVALS[nextStep]);
+      u.lastStudied = todayISO();
+      saveState();
+      showToast(`ممتاز! المراجعة القادمة بعد ${SPACED_INTERVALS[nextStep]} يوم.`, 'success');
+      render();
+    }
+
+    /*************************************************************************
+     * 9. VIEW: SUBJECTS & EDITABLE COEFFICIENTS
+     *************************************************************************/
+    function renderSubjects() {
+      const sorted = getSortedSubjects();
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-serif text-2xl font-bold">المواد والمعاملات</h2>
+            <p class="text-xs text-ink-muted dark:text-ink-muted-dark mt-0.5">شعبة ${STREAMS[state.stream]?.name || ''} • مرتّبة تلقائياً من الأعلى معاملاً إلى الأدنى</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openAddSubjectModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage text-white text-xs font-bold shadow-sm hover:bg-sage-dark transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>إضافة مادة</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${sorted.map((sub) => {
+            const total = sub.units.length;
+            const done = sub.units.filter((u) => u.done).length;
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+            return `
+              <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-4 sm:p-5 shadow-notebook dark:shadow-notebook-dark flex flex-col">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="font-bold text-base">${sub.name}</h3>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-light dark:bg-sage/25 text-sage-dark dark:text-sage-light">
+                        معامل ${sub.coef}
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-ink-muted mt-1">أُنجز ${done} من ${total} وحدات (${pct}%)</p>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <input type="color" value="${sub.color || '#9AAE83'}" onchange="setSubjectColor('${sub.id}', this.value)" title="لون هوية المادة" class="w-8 h-8 rounded-lg border border-sage/20 bg-transparent p-0.5 cursor-pointer" />
+                    <select onchange="updateSubjectCoef('${sub.id}', this.value)" title="تعديل المعامل" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2 py-1 text-xs font-bold">
+                      ${[1,2,3,4,5,6,7].map((c) => `<option value="${c}" ${Number(sub.coef) === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                    <button onclick="deleteSubject('${sub.id}')" class="p-1.5 rounded-xl text-ink-muted hover:text-clay hover:bg-clay-light/50 transition" title="حذف المادة">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Mini Progress Bar -->
+                <div class="w-full h-1.5 bg-paper dark:bg-white/10 rounded-full overflow-hidden mb-3">
+                  <div class="h-full bg-sage rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+
+                <!-- Units Checklist -->
+                <div class="space-y-1.5 flex-1">
+                  ${sub.units.map((u) => `
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-paper dark:hover:bg-white/5 transition group">
+                      <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
+                        <input type="checkbox" ${u.done ? 'checked' : ''} onchange="toggleUnitDone('${sub.id}', '${u.id}')" class="w-4 h-4 paper-check rounded shrink-0" />
+                        <span class="text-sm truncate ${u.done ? 'line-through text-ink-muted' : ''}">${u.title}</span>
+                      </label>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${u.done && u.nextReviewDate ? `<span class="text-[10px] text-sage font-semibold hidden sm:inline">${u.nextReviewDate}</span>` : ''}
+                        <button onclick="deleteUnit('${sub.id}', '${u.id}')" class="opacity-60 group-hover:opacity-100 p-1 text-ink-muted hover:text-clay transition">
+                          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Add Unit Inline Form -->
+                <form onsubmit="addUnit(event, '${sub.id}')" class="mt-3 pt-3 border-t border-sage/10 dark:border-white/10 flex gap-2">
+                  <input name="unitTitle" type="text" placeholder="إضافة وحدة / درس جديد..." class="flex-1 bg-paper dark:bg-white/5 border border-sage/15 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+                  <button type="submit" class="px-3 py-1.5 rounded-xl bg-sage-light dark:bg-sage/20 text-sage-dark dark:text-sage-light text-xs font-bold hover:bg-sage hover:text-white transition">+</button>
+                </form>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function updateSubjectCoef(subId, newCoef) {
+      const sub = state.subjects.find((s) => s.id === subId);
+      if (!sub) return;
+      sub.coef = Math.max(1, Math.min(7, Number(newCoef) || 1));
+      saveState();
+      showToast(`تم تعديل معامل "${sub.name}" إلى ${sub.coef}`, 'success');
+      render();
+    }
+
+    function toggleUnitDone(subId, unitId) {
+      const sub = state.subjects.find((s) => s.id === subId);
+      const u = sub?.units.find((x) => x.id === unitId);
+      if (!u) return;
+      u.done = !u.done;
+      if (u.done) {
+        u.reviewStep = 0;
+        u.nextReviewDate = addDaysISO(todayISO(), SPACED_INTERVALS[0]);
+        u.lastStudied = todayISO();
+        showToast('أحسنت! جُدولت المراجعة الأولى غداً (+1 يوم).', 'success');
+      } else {
+        u.nextReviewDate = null;
+      }
+      saveState();
+      render();
+    }
+
+    function addUnit(e, subId) {
+      e.preventDefault();
+      const input = e.target.unitTitle;
+      const title = input.value.trim();
+      if (!title) return;
+      const sub = state.subjects.find((s) => s.id === subId);
+      if (!sub) return;
+      sub.units.push({ id: uid(), title, done: false, reviewStep: 0, nextReviewDate: null, lastStudied: null });
+      saveState();
+      render();
+    }
+
+    function deleteUnit(subId, unitId) {
+      const sub = state.subjects.find((s) => s.id === subId);
+      if (!sub) return;
+      sub.units = sub.units.filter((u) => u.id !== unitId);
+      saveState();
+      render();
+    }
+
+    function openAddSubjectModal() {
+      openModal(
+        'إضافة مادة جديدة',
+        `<div class="space-y-3">
+           <div>
+             <label class="block text-xs font-bold mb-1">اسم المادة</label>
+             <input id="new-sub-name" type="text" placeholder="مثال: اللغة الأمازيغية" class="w-full bg-paper dark:bg-white/5 border border-sage/25 rounded-xl px-3 py-2 text-sm" />
+           </div>
+           <div>
+             <label class="block text-xs font-bold mb-1">المعامل (1 إلى 7)</label>
+             <select id="new-sub-coef" class="w-full bg-paper dark:bg-white/5 border border-sage/25 rounded-xl px-3 py-2 text-sm">
+               ${[1,2,3,4,5,6,7].map((c) => `<option value="${c}" ${c === 2 ? 'selected' : ''}>معامل ${c}</option>`).join('')}
+             </select>
+           </div>
+         </div>`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-black/5">إلغاء</button>
+         <button onclick="confirmAddSubject()" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">إضافة</button>`
+      );
+    }
+
+    function confirmAddSubject() {
+      const name = document.getElementById('new-sub-name').value.trim();
+      const coef = Number(document.getElementById('new-sub-coef').value) || 2;
+      if (!name) return;
+      state.subjects.push({ id: uid(), name, coef, estMark: '', units: [] });
+      saveState();
+      closeModal();
+      showToast(`تمت إضافة "${name}" بمعامل ${coef}.`, 'success');
+      render();
+    }
+
+    function deleteSubject(subId) {
+      const sub = state.subjects.find((s) => s.id === subId);
+      if (!sub) return;
+      openModal(
+        'حذف المادة',
+        `<p>هل أنت متأكد من حذف مادة <strong>${sub.name}</strong> وجميع وحداتها؟</p>`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-black/5">إلغاء</button>
+         <button onclick="confirmDeleteSubject('${subId}')" class="px-4 py-2 rounded-xl bg-clay text-white text-xs font-bold">حذف</button>`
+      );
+    }
+
+    function confirmDeleteSubject(subId) {
+      state.subjects = state.subjects.filter((s) => s.id !== subId);
+      saveState();
+      closeModal();
+      showToast('تم حذف المادة.', 'info');
+      render();
+    }
+
+    /*************************************************************************
+     * 10. VIEW: TIMER CENTER
+     *************************************************************************/
+    function renderTimer() {
+      const modes = [
+        { id: 'pomo', label: 'بومودورو', icon: 'flame' },
+        { id: 'deep', label: 'تركيز عميق', icon: 'brain' },
+        { id: 'exam', label: 'محاكاة امتحان', icon: 'file-text' },
+        { id: 'stopwatch', label: 'ساعة إيقاف', icon: 'watch' },
+      ];
+      const displayVal = timer.mode === 'stopwatch' ? formatTime(timer.elapsed) : formatTime(timer.secondsLeft);
+
+      return `
+        <div class="max-w-xl mx-auto">
+          <div class="text-center mb-5">
+            <h2 class="font-serif text-2xl font-bold">مركز المؤقتات</h2>
+            <p class="text-xs text-ink-muted dark:text-ink-muted-dark mt-0.5">تُسجّل الدقائق تلقائياً في سجل دراستك اليومي عند الانتهاء</p>
+          </div>
+
+          <!-- Mode Selector -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+            ${modes.map((m) => `
+              <button onclick="setTimerMode('${m.id}')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold border transition ${
+                timer.mode === m.id
+                  ? 'bg-sage text-white border-sage shadow-sm'
+                  : 'bg-paper-card dark:bg-paper-card-dark border-sage/15 dark:border-white/10 text-ink-muted hover:border-sage'
+              }">
+                <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+                <span>${m.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          ${timer.mode === 'pomo' ? `
+            <div class="mb-3 rounded-2xl border border-sage/20 bg-sage/10 dark:bg-sage/10 px-3.5 py-3 flex items-center justify-between gap-3">
+              <div><p class="text-xs font-bold">دورة بومودورو</p><p class="text-[10px] text-ink-muted mt-0.5">استراحة طويلة بعد ${state.timerConfig.pomoCycles || 4} جلسات تركيز</p></div>
+              <div class="flex items-center gap-1.5" aria-label="تقدم جلسات التركيز">
+                ${Array.from({length: Math.min(8, Number(state.timerConfig.pomoCycles) || 4)}, (_,i) => `<span class="w-2.5 h-2.5 rounded-full ${i < (timer.completedFocusSessions % (Number(state.timerConfig.pomoCycles)||4)) ? 'bg-sage' : 'bg-sage/20'}"></span>`).join('')}
+              </div>
+            </div>` : ''}
+
+          <!-- Main Timer Card -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-[2rem] p-8 shadow-notebook dark:shadow-notebook-dark text-center mb-5">
+            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full ${timer.mode === 'pomo' && timer.phase === 'break' ? 'bg-clay-light text-clay' : 'bg-sage-light dark:bg-sage/20 text-sage-dark dark:text-sage-light'} mb-4">
+              ${timer.mode === 'pomo' ? (timer.phase === 'break' ? 'وقت الاستراحة' : 'جلسة تركيز') : timer.mode === 'deep' ? 'تركيز عميق' : timer.mode === 'exam' ? 'محاكاة امتحان' : 'ساعة إيقاف'}
+            </span>
+
+            <div id="timer-digits" class="font-mono ${timer.mode === 'exam' ? 'text-[clamp(2rem,9vw,3.5rem)] sm:text-6xl tracking-normal px-1 w-full max-w-full overflow-hidden whitespace-nowrap' : 'text-6xl sm:text-7xl tracking-wider'} font-bold tabular-nums my-4 text-ink dark:text-ink-dark">
+              ${displayVal}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+              <button id="timer-toggle-btn" onclick="${timer.running ? 'pauseTimer()' : 'startTimer()'}" class="flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl ${timer.running ? 'bg-clay hover:bg-clay-dark' : 'bg-sage hover:bg-sage-dark'} text-white font-bold shadow-md transition active:scale-95">
+                <i data-lucide="${timer.running ? 'pause' : 'play'}" class="w-5 h-5"></i>
+                <span>${timer.running ? 'إيقاف مؤقت' : 'ابدأ'}</span>
+              </button>
+              <button onclick="resetTimer()" class="p-3.5 rounded-2xl bg-paper dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 text-ink dark:text-ink-dark transition" title="إعادة تعيين">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+              </button>
+              ${timer.mode === 'stopwatch' ? `
+                <button onclick="addLap()" class="px-4 py-3.5 rounded-2xl bg-paper dark:bg-white/5 text-xs font-bold hover:bg-sage-light transition">دورة</button>
+                <button onclick="saveStopwatchSession()" class="px-4 py-3.5 rounded-2xl bg-sage-light dark:bg-sage/20 text-sage-dark dark:text-sage-light text-xs font-bold hover:bg-sage hover:text-white transition">حفظ لليوم</button>
+              ` : ''}
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-sage/10 dark:border-white/10 flex items-center justify-center gap-3">
+              <button onclick="playChime(); showToast('تم اختبار الصوت بنجاح 🔔', 'info')" class="flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-sage transition">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span>اختبار الصوت</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Laps (Stopwatch) -->
+          ${timer.mode === 'stopwatch' && timer.laps.length > 0 ? `
+            <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-2xl p-4 mb-5">
+              <h4 class="text-xs font-bold mb-2">الدورات المسجلة</h4>
+              <div class="flex flex-wrap gap-2">
+                ${timer.laps.map((l, idx) => `<span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-paper dark:bg-white/5">#${timer.laps.length - idx} — ${l}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Customizable Durations -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-5 shadow-notebook dark:shadow-notebook-dark">
+            <h3 class="text-sm font-bold mb-3 flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-sage"></i> تخصيص مدد المؤقتات (بالدقائق)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <label>
+                <span class="block text-ink-muted mb-1">بومودورو</span>
+                <input type="number" min="5" max="90" value="${state.timerConfig.pomoFocus}" onchange="updateTimerCfg('pomoFocus', this.value)" class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2.5 py-1.5 font-bold" />
+              </label>
+              <label>
+                <span class="block text-ink-muted mb-1">استراحة</span>
+                <input type="number" min="1" max="30" value="${state.timerConfig.pomoBreak}" onchange="updateTimerCfg('pomoBreak', this.value)" class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2.5 py-1.5 font-bold" />
+              </label>
+              <label>
+                <span class="block text-ink-muted mb-1">استراحة طويلة</span>
+                <input type="number" min="5" max="45" value="${state.timerConfig.pomoLongBreak || 15}" onchange="updateTimerCfg('pomoLongBreak', this.value)" class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2.5 py-1.5 font-bold" />
+              </label>
+              <label>
+                <span class="block text-ink-muted mb-1">جلسات قبل الطويلة</span>
+                <input type="number" min="2" max="8" value="${state.timerConfig.pomoCycles || 4}" onchange="updateTimerCfg('pomoCycles', this.value)" class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2.5 py-1.5 font-bold" />
+              </label>
+              <label>
+                <span class="block text-ink-muted mb-1">تركيز عميق</span>
+                <input type="number" min="15" max="180" value="${state.timerConfig.deepWork}" onchange="updateTimerCfg('deepWork', this.value)" class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2.5 py-1.5 font-bold" />
+              </label>
+              <label>
+                <span class="block text-ink-muted mb-1">امتحان</span>
+                <input type="number" min="30" max="270" value="${state.timerConfig.examSim}" onchange="updateTimerCfg('examSim', this.value)" class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-2.5 py-1.5 font-bold" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTimerCfg(key, val) {
+      const limits = { pomoFocus:[5,90], pomoBreak:[1,30], pomoLongBreak:[5,45], pomoCycles:[2,8], deepWork:[15,180], examSim:[30,270] };
+      const range = limits[key] || [1,270];
+      state.timerConfig[key] = Math.max(range[0], Math.min(range[1], Number(val) || range[0]));
+      saveState();
+      if (!timer.running) setTimerMode(timer.mode);
+    }
+
+    /*************************************************************************
+     * 11. VIEW: PLANNER (TASKS + TIMETABLE + HABITS)
+     *************************************************************************/
+    let plannerSubTab = 'tasks';
+    function renderPlanner() {
+      const tabs = [
+        { id: 'tasks', label: 'المهام' },
+        { id: 'timetable', label: 'الجدول الأسبوعي' },
+        { id: 'habits', label: 'تتبع العادات' },
+      ];
+      return `
+        <div class="mb-5">
+          <h2 class="font-serif text-2xl font-bold">التخطيط والالتزام</h2>
+          <div class="flex gap-2 mt-3">
+            ${tabs.map((t) => `
+              <button onclick="plannerSubTab='${t.id}'; render();" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                plannerSubTab === t.id ? 'bg-sage text-white shadow-sm' : 'bg-paper-card dark:bg-paper-card-dark text-ink-muted border border-sage/15'
+              }">${t.label}</button>
+            `).join('')}
+          </div>
+        </div>
+        ${plannerSubTab === 'tasks' ? renderTasksSection() : plannerSubTab === 'timetable' ? renderTimetableSection() : renderHabitsSection()}
+      `;
+    }
+
+    function renderTasksSection() {
+      const scopes = [
+        { id: 'daily', label: 'يومية' },
+        { id: 'weekly', label: 'أسبوعية' },
+        { id: 'monthly', label: 'شهرية' },
+      ];
+      return `
+        <form onsubmit="addTaskFull(event)" class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-2xl p-4 mb-5 flex flex-col sm:flex-row gap-2.5">
+          <input name="title" type="text" required placeholder="اكتب مهمة جديدة..." class="flex-1 bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          <select name="subject" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs"><option value="">دون مادة</option>${state.subjects.map((sub) => `<option value="${sub.name}">${sub.name}</option>`).join('')}</select>
+          <input name="dueDate" type="date" aria-label="تاريخ المهمة" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <select name="priority" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs"><option value="low">أولوية منخفضة</option><option value="med" selected>متوسطة</option><option value="high">عالية</option></select>
+          <select name="scope" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="daily">يومية</option>
+            <option value="weekly">أسبوعية</option>
+            <option value="monthly">شهرية</option>
+          </select>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sage-dark transition">إضافة</button>
+        </form>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${scopes.map((sc) => {
+            const list = state.tasks.filter((t) => t.scope === sc.id);
+            return `
+              <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-4 shadow-notebook dark:shadow-notebook-dark">
+                <h3 class="font-bold text-sm mb-3 flex items-center justify-between">
+                  <span>مهام ${sc.label}</span>
+                  <span class="text-[11px] text-ink-muted">${list.length}</span>
+                </h3>
+                ${list.length === 0 ? `<p class="text-xs text-ink-muted py-4 text-center">لا توجد مهام</p>` : `
+                  <div class="space-y-2">
+                    ${list.map((t) => `
+                      <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-paper dark:bg-white/5 border-r-4" style="border-right-color:${getSubjectColor(t.subject)}">
+                        <label class="flex items-start gap-2 flex-1 cursor-pointer">
+                          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 mt-0.5 paper-check rounded" />
+                          <span class="text-xs leading-relaxed ${t.done ? 'line-through text-ink-muted' : ''}">${t.title}<small class="block text-[10px] text-ink-muted mt-1">${[t.subject, t.dueDate ? `موعد: ${t.dueDate}` : '', t.priority === 'high' ? 'أولوية عالية' : ''].filter(Boolean).join(' • ')}</small></span>
+                        </label>
+                        <button onclick="deleteTask('${t.id}')" class="text-ink-muted hover:text-clay"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addTaskFull(e) {
+      e.preventDefault();
+      const title = e.target.title.value.trim();
+      const scope = e.target.scope.value;
+      if (!title) return;
+      state.tasks.unshift({ id: uid(), title, scope, subject: e.target.subject.value, dueDate: e.target.dueDate.value || '', priority: e.target.priority.value, done: false, createdAt: todayISO(), completedAt: null });
+      saveState();
+      render();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter((t) => t.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderTimetableSection() {
+      return `
+        <form onsubmit="addTimetableSlot(event)" class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-2xl p-4 mb-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <select name="day" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs font-bold">
+            ${DAYS_AR.map((d) => `<option value="${d}">${d}</option>`).join('')}
+          </select>
+          <input name="time" type="text" required placeholder="مثال: 18:00 - 20:00" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <select name="subject" required class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs">
+            <option value="">اختاري المادة</option>
+            ${state.subjects.map(sub => `<option value="${sub.name}">${sub.name}</option>`).join('')}
+            <option value="نشاط عام">نشاط عام</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">إضافة حصة</button>
+          <p class="col-span-full text-[10px] text-ink-muted">تأخذ الحصة لون المادة المختارة تلقائياً، ويمكن تغيير لون المادة من صفحة «المواد».</p>
+        </form>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${DAYS_AR.map((day) => {
+            const slots = state.timetable[day] || [];
+            return `
+              <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-2xl p-4 shadow-notebook">
+                <h4 class="font-bold text-sm text-sage mb-2">${day}</h4>
+                ${slots.length === 0 ? `<p class="text-[11px] text-ink-muted">يوم فارغ</p>` : `
+                  <div class="space-y-1.5">
+                    ${slots.map((s) => `
+                      <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-paper dark:bg-white/5 text-xs border-r-4" style="border-right-color:${s.color || getSubjectColor(s.subject)}">
+                        <div>
+                          <span class="font-bold">${s.subject}</span>
+                          <span class="block text-[10px] text-ink-muted">${s.time}</span>
+                        </div>
+                        <button onclick="deleteTimetableSlot('${day}', '${s.id}')" class="text-ink-muted hover:text-clay"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addTimetableSlot(e) {
+      e.preventDefault();
+      const day = e.target.day.value;
+      const time = e.target.time.value.trim();
+      const subject = e.target.subject.value.trim();
+      if (!state.timetable[day]) state.timetable[day] = [];
+      state.timetable[day].push({ id: uid(), time, subject, color: getSubjectColor(subject) });
+      saveState();
+      render();
+    }
+
+    function deleteTimetableSlot(day, id) {
+      state.timetable[day] = (state.timetable[day] || []).filter((s) => s.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderHabitsSection() {
+      const weekDates = [];
+      for (let i = 6; i >= 0; i--) weekDates.push(addDaysISO(todayISO(), -i));
+      return `
+        <form onsubmit="addHabit(event)" class="flex gap-2 mb-4">
+          <input name="name" type="text" required placeholder="عادة يومية جديدة (مثال: حل تمرين رياضيات، قراءة 10 صفحات)..." class="flex-1 bg-paper-card dark:bg-paper-card-dark border border-sage/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage text-white text-xs font-bold">إضافة</button>
+        </form>
+        <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-3xl p-4 shadow-notebook overflow-x-auto">
+          ${state.habits.length === 0 ? `<p class="text-center text-xs text-ink-muted py-6">لا توجد عادات مضافة بعد.</p>` : `
+            <table class="w-full text-xs min-w-[460px]">
+              <thead>
+                <tr class="text-ink-muted">
+                  <th class="text-right pb-3">العادة</th>
+                  ${weekDates.map((d) => `<th class="pb-3 text-center">${new Date(d + 'T00:00:00').toLocaleDateString('ar-DZ', { weekday: 'narrow' })}</th>`).join('')}
+                  <th class="pb-3"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sage/10">
+                ${state.habits.map((h) => `
+                  <tr>
+                    <td class="py-2.5 font-semibold">${h.name}</td>
+                    ${weekDates.map((d) => `
+                      <td class="py-2.5 text-center">
+                        <input type="checkbox" ${h.checks[d] ? 'checked' : ''} onchange="toggleHabit('${h.id}', '${d}')" class="w-4 h-4 paper-check rounded" />
+                      </td>
+                    `).join('')}
+                    <td class="py-2.5 text-left">
+                      <button onclick="deleteHabit('${h.id}')" class="text-ink-muted hover:text-clay"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `}
+        </div>
+      `;
+    }
+
+    function addHabit(e) {
+      e.preventDefault();
+      const name = e.target.name.value.trim();
+      if (!name) return;
+      state.habits.push({ id: uid(), name, checks: {} });
+      saveState();
+      render();
+    }
+
+    function toggleHabit(id, dateISO) {
+      const h = state.habits.find((x) => x.id === id);
+      if (!h) return;
+      h.checks[dateISO] = !h.checks[dateISO];
+      saveState();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter((h) => h.id !== id);
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 12. VIEW: LOGS (MISTAKES, IDEAS, PAST BAC EXAMS)
+     *************************************************************************/
+    let logsSubTab = 'mistakes';
+    function renderLogs() {
+      const tabs = [
+        { id: 'mistakes', label: 'دفتر الأخطاء' },
+        { id: 'exams', label: 'سجل البكالوريات' },
+        { id: 'ideas', label: 'بنك الأفكار' },
+      ];
+      return `
+        <div class="mb-5">
+          <h2 class="font-serif text-2xl font-bold">السجلات الذكية</h2>
+          <div class="flex gap-2 mt-3">
+            ${tabs.map((t) => `
+              <button onclick="logsSubTab='${t.id}'; render();" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                logsSubTab === t.id ? 'bg-sage text-white shadow-sm' : 'bg-paper-card dark:bg-paper-card-dark text-ink-muted border border-sage/15'
+              }">${t.label}</button>
+            `).join('')}
+          </div>
+        </div>
+        ${logsSubTab === 'mistakes' ? renderMistakes() : logsSubTab === 'exams' ? renderPastExams() : renderIdeas()}
+      `;
+    }
+
+    function renderMistakes() {
+      return `
+        <form onsubmit="addMistake(event)" class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-3xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select name="subject" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs font-bold">
+            ${getSortedSubjects().map((s) => `<option value="${s.name}">${s.name}</option>`).join('')}
+          </select>
+          <input name="type" type="text" placeholder="نوع الخطأ (حسابي، منهجية، فهم...)" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <input name="desc" type="text" required placeholder="وصف الخطأ الذي وقعت فيه..." class="sm:col-span-2 bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <input name="fix" type="text" placeholder="التصحيح / القاعدة الصحيحة..." class="sm:col-span-2 bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-sage text-white text-xs font-bold">حفظ الخطأ</button>
+        </form>
+        <div class="space-y-3">
+          ${state.mistakes.length === 0 ? `<p class="text-center text-xs text-ink-muted py-6">لا توجد أخطاء مسجلة بعد.</p>` : state.mistakes.map((m) => `
+            <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-2xl p-4 shadow-notebook">
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-clay-light text-clay">${m.subject}</span>
+                  ${m.type ? `<span class="text-[11px] text-ink-muted">${m.type}</span>` : ''}
+                </div>
+                <button onclick="deleteMistake('${m.id}')" class="text-ink-muted hover:text-clay"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+              <p class="text-sm font-semibold">${m.desc}</p>
+              ${m.fix ? `<p class="text-xs text-sage mt-1.5 bg-sage-light/60 dark:bg-sage/15 p-2 rounded-xl"><strong>التصحيح:</strong> ${m.fix}</p>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function addMistake(e) {
+      e.preventDefault();
+      state.mistakes.unshift({
+        id: uid(),
+        subject: e.target.subject.value,
+        type: e.target.type.value.trim(),
+        desc: e.target.desc.value.trim(),
+        fix: e.target.fix.value.trim(),
+        date: todayISO(),
+      });
+      saveState();
+      render();
+    }
+
+    function deleteMistake(id) {
+      state.mistakes = state.mistakes.filter((m) => m.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderPastExams() {
+      return `
+        <form onsubmit="addPastExam(event)" class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-3xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <select name="subject" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs font-bold">
+            ${getSortedSubjects().map((s) => `<option value="${s.name}">${s.name}</option>`).join('')}
+          </select>
+          <input name="title" type="text" required placeholder="اسم الموضوع (مثال: باك 2023 م1)" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <input name="mark" type="number" step="0.25" min="0" max="20" placeholder="العلامة / 20" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs" />
+          <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-sage text-white text-xs font-bold">تسجيل الموضوع</button>
+        </form>
+        <div class="space-y-2.5">
+          ${state.pastExams.length === 0 ? `<p class="text-center text-xs text-ink-muted py-6">سجّل مواضيع البكالوريا السابقة التي قمت بحلها.</p>` : state.pastExams.map((ex) => `
+            <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-sm">${ex.title}</p>
+                <p class="text-xs text-ink-muted">${ex.subject} • ${ex.date}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                ${ex.mark !== '' ? `<span class="px-3 py-1 rounded-xl bg-sage-light dark:bg-sage/20 text-sage-dark dark:text-sage-light font-bold text-sm">${ex.mark}/20</span>` : ''}
+                <button onclick="deletePastExam('${ex.id}')" class="text-ink-muted hover:text-clay"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function addPastExam(e) {
+      e.preventDefault();
+      state.pastExams.unshift({
+        id: uid(),
+        subject: e.target.subject.value,
+        title: e.target.title.value.trim(),
+        mark: e.target.mark.value,
+        date: todayISO(),
+      });
+      saveState();
+      render();
+    }
+
+    function deletePastExam(id) {
+      state.pastExams = state.pastExams.filter((x) => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function renderIdeas() {
+      return `
+        <form onsubmit="addIdea(event)" class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-3xl p-4 mb-4 space-y-3">
+          <textarea name="text" required rows="3" placeholder="اكتبي فكرة تمرين، سؤالاً، ملاحظة أو شيئاً تريدين تذكره..." class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3.5 py-3 text-sm resize-y"></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select name="subject" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs">
+              <option value="">ملاحظة عامة دون مادة</option>
+              ${state.subjects.map(sub => `<option value="${sub.name}">${sub.name}</option>`).join('')}
+            </select>
+            <select name="color" class="bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3 py-2 text-xs">
+              ${NOTE_COLORS.map(c => `<option value="${c.value}" ${c.value === '#E8E0F0' ? 'selected' : ''}>${c.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="text-[10px] text-ink-muted">ألوان الملاحظات:</span>
+            ${NOTE_COLORS.map(c => `<span class="w-5 h-5 rounded-full border border-black/10" style="background:${c.value}" title="${c.name}"></span>`).join('')}
+            <button type="submit" class="mr-auto px-5 py-2.5 rounded-xl bg-sage text-white text-xs font-bold">إضافة ملاحظة</button>
+          </div>
+        </form>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${state.ideas.length === 0 ? `<p class="col-span-full text-center text-xs text-ink-muted py-6">بنك الأفكار فارغ.</p>` : state.ideas.map((idea) => {
+            const subject = getSubjectByName(idea.subject);
+            const bg = subject ? subject.color : (idea.color || '#E8E0F0');
+            return `
+              <div class="rounded-2xl p-4 border border-black/5 dark:border-white/10 shadow-sm" style="background:${bg}22;border-right:5px solid ${subject ? subject.color : (idea.color || '#A99ABF')}">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10px] font-bold rounded-full px-2 py-1 bg-white/55 text-slate-700">${idea.subject || 'ملاحظة عامة'}</span>
+                  <button onclick="deleteIdea('${idea.id}')" class="text-slate-600 hover:text-clay shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <p class="text-sm text-slate-800 whitespace-pre-wrap">${idea.text}</p>
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addIdea(e) {
+      e.preventDefault();
+      const text = e.target.text.value.trim();
+      if (!text) return;
+      const subjectName = e.target.subject.value;
+      const color = subjectName ? getSubjectColor(subjectName) : e.target.color.value;
+      state.ideas.unshift({ id: uid(), text, subject: subjectName, color, date: todayISO() });
+      saveState();
+      render();
+    }
+
+    function deleteIdea(id) {
+      state.ideas = state.ideas.filter((i) => i.id !== id);
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 13. VIEW: WEIGHTED BAC AVERAGE CALCULATOR
+     *************************************************************************/
+    function computeWeightedAverage() {
+      let totalCoef = 0;
+      let totalScore = 0;
+      state.subjects.forEach((sub) => {
+        const m = parseFloat(sub.estMark);
+        if (!isNaN(m) && m >= 0 && m <= 20) {
+          const c = Number(sub.coef) || 1;
+          totalCoef += c;
+          totalScore += m * c;
+        }
+      });
+      return totalCoef === 0 ? null : (totalScore / totalCoef).toFixed(2);
+    }
+
+    function renderCalculator() {
+      const sorted = getSortedSubjects();
+      const avg = computeWeightedAverage();
+      const totalAllCoefs = sorted.reduce((acc, s) => acc + (Number(s.coef) || 0), 0);
+
+      return `
+        <div class="max-w-2xl mx-auto">
+          <div class="mb-5">
+            <h2 class="font-serif text-2xl font-bold">حاسبة المعدل التقديري</h2>
+            <p class="text-xs text-ink-muted dark:text-ink-muted-dark mt-0.5">تعتمد تلقائياً على معاملات شعبة <strong>${STREAMS[state.stream]?.name || ''}</strong> (مجموع المعاملات: ${totalAllCoefs})</p>
+          </div>
+
+          <!-- Result Banner -->
+          <div class="bg-gradient-to-br from-sage to-sage-dark text-white rounded-3xl p-6 shadow-notebook mb-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs opacity-90 font-semibold">المعدل التقديري المحسوب</p>
+              <p id="calc-avg-display" class="font-serif text-5xl font-bold mt-1">${avg !== null ? `${avg}` : '--'} <span class="text-lg opacity-85">/ 20</span></p>
+            </div>
+            <button onclick="clearEstMarks()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">مسح العلامات</button>
+          </div>
+
+          <!-- Inputs -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 dark:border-white/10 rounded-3xl p-4 sm:p-5 shadow-notebook dark:shadow-notebook-dark divide-y divide-sage/10 dark:divide-white/10">
+            ${sorted.map((sub) => `
+              <div class="py-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm truncate">${sub.name}</p>
+                  <span class="text-[11px] font-semibold text-sage">معامل ${sub.coef}</span>
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  step="0.25"
+                  placeholder="00.00"
+                  value="${sub.estMark}"
+                  oninput="updateEstMark('${sub.id}', this.value)"
+                  class="w-24 text-center bg-paper dark:bg-white/5 border border-sage/25 rounded-xl px-2.5 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sage/40"
+                />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEstMark(subId, val) {
+      const sub = state.subjects.find((s) => s.id === subId);
+      if (!sub) return;
+      sub.estMark = val;
+      saveState();
+      const avg = computeWeightedAverage();
+      const el = document.getElementById('calc-avg-display');
+      if (el) el.innerHTML = `${avg !== null ? avg : '--'} <span class="text-lg opacity-85">/ 20</span>`;
+    }
+
+    function clearEstMarks() {
+      state.subjects.forEach((s) => (s.estMark = ''));
+      saveState();
+      render();
+    }
+
+    /*************************************************************************
+     * 14. VIEW: SETTINGS (STREAM, NAME, BACKUP JSON)
+     *************************************************************************/
+    function renderSettings() {
+      return `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <h2 class="font-serif text-2xl font-bold">الإعدادات والنسخ الاحتياطي</h2>
+
+          <!-- Profile -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-3xl p-5 shadow-notebook space-y-4">
+            <div>
+              <label class="block text-xs font-bold mb-1.5">الاسم (اختياري)</label>
+              <input type="text" value="${state.studentName}" onchange="state.studentName=this.value.trim(); saveState(); showToast('تم حفظ الاسم', 'success');" placeholder="اكتب اسمك..." class="w-full bg-paper dark:bg-white/5 border border-sage/20 rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold mb-2">تغيير الشعبة الدراسية (يعيد تحميل المواد والمعاملات الرسمية)</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${Object.values(STREAMS).filter((s) => ['math','science'].includes(s.id)).map((s) => `
+                  <button onclick="confirmChangeStream('${s.id}')" class="p-2.5 rounded-xl border text-xs font-bold transition ${
+                    state.stream === s.id
+                      ? 'bg-sage text-white border-sage'
+                      : 'bg-paper dark:bg-white/5 border-sage/20 hover:border-sage'
+                  }">${s.name}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Backup -->
+          <div class="bg-paper-card dark:bg-paper-card-dark border border-sage/15 rounded-3xl p-5 shadow-notebook space-y-3">
+            <h3 class="font-bold text-sm">النسخ الاحتياطي للبيانات</h3>
+            <p class="text-xs text-ink-muted">تُحفظ بياناتك محلياً على جهازك. صدّر نسخة احتياطية JSON دورياً لضمان عدم ضياعها.</p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button onclick="exportData()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sage-dark transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>تصدير JSON</span>
+              </button>
+              <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-paper dark:bg-white/5 border border-sage/25 text-xs font-bold cursor-pointer hover:bg-sage-light transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>استيراد JSON</span>
+                <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmChangeStream(streamKey) {
+      if (streamKey === state.stream) return;
+      openModal(
+        'تغيير الشعبة',
+        `<p>هل تريد التبديل إلى شعبة <strong>${STREAMS[streamKey].name}</strong>؟ سيتم استبدال قائمة المواد الحالية بالمواد والمعاملات الرسمية لهذه الشعبة.</p>`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold hover:bg-black/5">إلغاء</button>
+         <button onclick="applyStream('${streamKey}'); closeModal();" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">تأكيد التبديل</button>`
+      );
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daftari-bac2027-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية بنجاح.', 'success');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const defaults = getDefaultState();
+          state = { ...defaults, ...parsed, timerConfig: { ...defaults.timerConfig, ...(parsed.timerConfig || {}) } };
+          (state.subjects || []).forEach((sub, i) => { if (!sub.color) sub.color = ['#9AAE83','#D9A48F','#91AFC2','#D8C28B','#A99ABF','#D8A2A0','#91B5A8','#C4A6C8'][i % 8]; });
+          saveState();
+          applyDarkMode();
+          updateHeaderLabels();
+          showToast('تم استيراد بياناتك بنجاح!', 'success');
+          render();
+        } catch (err) {
+          showToast('ملف غير صالح.', 'warn');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /*************************************************************************
+     * 15. MAIN RENDER & INIT
+     *************************************************************************/
+    function render() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'home') container.innerHTML = renderHome();
+      else if (currentTab === 'subjects') container.innerHTML = renderSubjects();
+      else if (currentTab === 'timer') container.innerHTML = renderTimer();
+      else if (currentTab === 'planner') container.innerHTML = renderPlanner();
+      else if (currentTab === 'logs') container.innerHTML = renderLogs();
+      else if (currentTab === 'calc') container.innerHTML = renderCalculator();
+      else if (currentTab === 'settings') container.innerHTML = renderSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyDarkMode();
+      updateHeaderLabels();
+      renderNav();
+      render();
+      updateBacCountdown();
+      setInterval(updateBacCountdown, 1000);
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed', err)));
+    }
+  </script>
+</body>
+</html>
